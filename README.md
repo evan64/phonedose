@@ -2,7 +2,8 @@
 
 A single-file, offline-capable drug dose calculator for Chester Vet Clinic, laid out for a phone at the treatment table.
 
-**Live page:** https://evan64.github.io/phonedose/
+**Phone page:** https://evan64.github.io/phonedose/
+**Laptop page:** https://evan64.github.io/phonedose/laptop.html
 
 ## What it is
 
@@ -13,7 +14,7 @@ A single-file, offline-capable drug dose calculator for Chester Vet Clinic, laid
 
 ## Running it
 
-Open `index.html` in any modern browser, or visit the live page above. The only network request is for Google Fonts (Red Hat Display / Red Hat Text); the page still works if that is blocked.
+Open `index.html` (phone layout) or `laptop.html` (laptop layout: sidebar + full card grid on one screen) in any modern browser, or visit the live page above. The only network request is for Google Fonts (Red Hat Display / Red Hat Text); the page still works if that is blocked.
 
 ## Hosting
 
