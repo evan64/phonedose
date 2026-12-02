@@ -195,7 +195,7 @@ const drugs=[
  {n:'Pyrantel pamoate',u:'A dewormer given by mouth. Kills common intestinal worms like roundworms and hookworms.',r:['PO'],rn:'Oral',sub:'Dewormer · 50 mg/mL',f:'kg × 10 ÷ 50',ml:(lb,kg)=>kg*10/50,mg:(lb,kg)=>kg*10},
  {n:'Proheart injection',u:'Heartworm prevention given as a shot instead of monthly pills. Protects a dog for 6 or 12 months, depending on the product.',r:['SQ'],rn:'SQ only',sub:'',f:'lbs × 0.023',ml:(lb)=>lb*0.023},
  {n:'Cerenia injection',u:'An anti-nausea medicine. Stops vomiting and settles the stomach.',r:['SQ','IV'],rn:'If IV, give over 1–2 min',sub:'Anti-vomiting · 10 mg/mL',f:'kg × 1 ÷ 10',ml:(lb,kg)=>kg/10,mg:(lb,kg)=>kg},
- {n:'Penicillin injection',u:'A classic antibiotic that kills bacteria to treat infections.',r:['IM'],rn:'Procaine pen G: deep IM, never IV',sub:'',f:'1 mL per 20 lbs',ml:(lb)=>lb/20},
+ {n:'Penicillin injection',u:'A classic antibiotic that kills bacteria to treat infections.',r:['SQ','IM'],rn:'Never IV',sub:'',f:'1 mL per 20 lbs',ml:(lb)=>lb/20},
  {n:'Kenalog injection',u:'A steroid that calms inflammation. Often used to relieve itching from allergies or skin flare-ups.',r:['IM','SQ'],rn:'Never IV',sub:'',f:'kg × 0.22 ÷ bottle mg/mL',ml:(lb,kg)=>kg*0.22/ken,mg:(lb,kg)=>kg*0.22,ken:1}
 ];
 const fx=(v,d)=>(Math.round(v*10**d)/10**d).toFixed(d);
