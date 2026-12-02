@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b4f6c">
+<title>Chester Vet Clinic (phone)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: clinical, fast, glanceable at the treatment table
+IDEA: the laminated dose chart on the clinic wall, turned live
+PICTURE: one big weight entry, then the drug cards with large mL readouts
+COLOUR and TYPE: deep teal band, white cards, coral for the dose; Red Hat
+LAYOUT: phone = sticky weight bar + 2-column cards; laptop = sidebar + full card grid on one screen
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eef3f5,#0a1a22);--card:light-dark(#fff,#11262f);--ink:light-dark(#0d1f27,#e8f1f4);--mute:light-dark(#587079,#8fa9b2);--band:#0b4f6c;--acc:light-dark(#d9480f,#ff8a5c);--line:light-dark(#d6e1e5,#1f3a45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.F{font-family:"Red Hat Display",system-ui,sans-serif}
+
+/* ---------- shared pieces ---------- */
+header{background:var(--band);color:#fff;padding:16px max(5vw,16px) 0}
+h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;text-align:center}
+.tabs{display:flex;gap:4px;margin:0 auto;max-width:760px}
+.tabs button{flex:1;min-height:44px;border:0;border-bottom:3px solid transparent;background:transparent;color:#ffffffb0;font:600 16px "Red Hat Text",system-ui,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#ff8a5c}
+.tabs button:focus-visible{outline:3px solid #ff8a5c}
+#pc:not(:empty){display:inline-block;min-width:22px;padding:1px 6px;border-radius:99px;background:#ff8a5c;color:#0d1f27;font-size:13px;font-weight:700;margin-left:4px}
+
+.ctrl{background:var(--band);color:#fff;padding:14px max(5vw,16px) 16px;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #0003}
+.row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;max-width:760px;margin-inline:auto}
+.wt{flex:1 1 200px;display:flex;align-items:center;background:#fff;border-radius:14px;padding:0 14px}
+.wt input{flex:1;border:0;outline:0;font:700 clamp(32px,9vw,44px)/1 "Red Hat Display",system-ui,sans-serif;color:#0d1f27;padding:10px 0;width:100%;background:transparent}
+.wt:focus-within{box-shadow:0 0 0 3px #ff8a5c}
+.seg{display:flex;background:#ffffff22;border-radius:14px;padding:4px}
+.seg button{flex:1;min-width:64px;min-height:44px;border:0;border-radius:10px;background:transparent;color:#fff;font:600 16px "Red Hat Text",system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#fff;color:#0b4f6c}
+.seg button:focus-visible{outline:3px solid #ff8a5c}
+.kg{margin:10px auto 0;max-width:760px;text-align:center;font-size:14px;opacity:.85}
+
+.side,.notes,main{padding:16px max(5vw,16px) 0;max-width:calc(760px + 10vw);margin-inline:auto}
+.save{display:flex;gap:8px;flex-wrap:wrap}
+.save input{flex:1 1 180px;font:16px "Red Hat Text",system-ui,sans-serif;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px}
+.save input:focus{outline:3px solid #ff8a5c;outline-offset:-1px}
+.btn{min-height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:700 16px "Red Hat Display",system-ui,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc);width:100%;margin-top:6px}
+.btn.sm{min-height:44px;padding:0 14px;font-size:15px}
+.btn.warn{background:#b42318}
+.msg{margin:6px 2px 0;font-size:14px;color:var(--mute);min-height:1.2em}
+
+.notes{padding-bottom:40px}
+.note{font-size:13px;color:var(--mute);line-height:1.5;margin:8px 0 0}
+.note b{color:var(--ink)}
+.notes details{margin-top:8px}
+.notes summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);min-height:32px;display:flex;align-items:center}
+
+/* ---------- drug cards ---------- */
+#list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;height:100%}
+.c h2{font:700 16px/1.2 "Red Hat Display",system-ui,sans-serif;margin:0;padding-right:26px}
+.c{position:relative}
+.q{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);font:700 14px/1 "Red Hat Display",system-ui,sans-serif;cursor:pointer;padding:0;display:grid;place-items:center}
+.q::after{content:"";position:absolute;inset:-9px}
+.q:hover,.q[aria-expanded=true]{background:var(--band);border-color:var(--band);color:#fff}
+.q:focus-visible{outline:3px solid #ff8a5c;outline-offset:2px}
+.tip{position:absolute;top:40px;left:8px;right:8px;z-index:10;background:light-dark(#0d1f27,#e8f1f4);color:light-dark(#fff,#0d1f27);font-size:13.5px;line-height:1.45;padding:10px 12px;border-radius:10px;box-shadow:0 8px 24px #0004}
+.tip::before{content:"";position:absolute;top:-6px;right:12px;border:6px solid transparent;border-top:0;border-bottom-color:light-dark(#0d1f27,#e8f1f4)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:light-dark(#e3eef2,#1d3a46);color:var(--mute);margin-left:6px;vertical-align:2px}
+.dose{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;white-space:nowrap;margin:2px 0}
+.dose b{font:700 30px/1.05 "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.dose small{font-size:13px;color:var(--mute)}
+.c.off .dose b{color:var(--mute)}
+.rt{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;margin:2px 0}
+.rt span{font:700 13px/1 "Red Hat Display",system-ui,sans-serif;padding:5px 9px;border-radius:6px;letter-spacing:.02em}
+.rt .r1{background:var(--band);color:#fff;outline:1px solid #ffffff22}
+.rt .r2{border:1.5px solid var(--band);color:light-dark(#0b4f6c,#9fd0e3);padding:3.5px 7.5px}
+.rt em{font-style:normal;font-size:12.5px;color:var(--mute)}
+.rt .no{font:800 12.5px/1 "Red Hat Display",system-ui,sans-serif;letter-spacing:.03em;background:#c0261b;color:#fff;padding:5px 8px;border-radius:6px}
+.rt em:empty{display:none}
+.c .f{font-size:12.5px;color:var(--mute);line-height:1.4}
+.c select{font:15px "Red Hat Text",system-ui,sans-serif;min-height:40px;max-width:100%;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;margin-top:4px;align-self:flex-start}
+
+/* ---------- patients ---------- */
+#ptsView main{padding-bottom:40px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.p summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.p summary::-webkit-details-marker{display:none}
+.p summary h2{font:700 18px/1.2 "Red Hat Display",system-ui,sans-serif;margin:0;overflow-wrap:anywhere}
+.p summary .sub{font-size:14px;color:var(--mute)}
+.p summary .wtb{grid-row:1/span 2;grid-column:2;font:700 22px "Red Hat Display",system-ui,sans-serif;color:var(--acc);white-space:nowrap;text-align:right}
+.p summary .wtb small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.p[open] summary{border-bottom:1px solid var(--line)}
+.p table{width:100%;border-collapse:collapse;font-size:15px}
+.p td{padding:9px 16px;border-bottom:1px solid var(--line);vertical-align:middle}
+.p td.v{text-align:right;white-space:nowrap;font-weight:700}
+.p td.v small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.p td .rt{margin:3px 0 0}
+.p .act{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.empty{color:var(--mute);text-align:center;padding:30px 10px}
+
+/* ---------- phone ---------- */
+@media all{
+  .c{padding:11px 12px}
+  .c h2{font-size:15px}
+  .c .tag{display:block;width:max-content;margin:3px 0 0}
+  .dose b{font-size:26px}
+  .rt em{flex-basis:100%}
+}
+
+/* ---------- laptop ---------- */
+@media not all{
+  header{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:10px 32px 0}
+  h1{grid-column:2;grid-row:1;font-size:24px;margin:0 24px 12px}
+  .tabs{grid-column:1;grid-row:1;margin:0;width:min(400px,100%)}
+  #calcView{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"ctrl list" "side list" "notes list";gap:14px 20px;padding:18px 32px 24px;max-width:1700px;margin:0 auto}
+  .ctrl{grid-area:ctrl;position:static;border-radius:16px;padding:16px;box-shadow:none}
+  .ctrl .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ctrl .wt{grid-column:1/-1}
+  .ctrl .seg button{min-width:0}
+  .side{grid-area:side;padding:0;margin:0;max-width:none}
+  .save{flex-direction:column}
+  .save input,.save .btn{flex:none;width:100%}
+  .notes{grid-area:notes;padding:0;margin:0;max-width:none}
+  #list{grid-area:list;padding:0;margin:0;max-width:none;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;align-content:start}
+  .c{padding:12px 14px}
+  .dose b{font-size:30px}
+  #ptsView main{max-width:1700px;padding:24px 32px 40px}
+  #plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
+  #plist .p{margin:0}
+  #clr{max-width:360px}
+}
+@media(prefers-reduced-motion:no-preference){.dose b{transition:color .2s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chester Vet Clinic</h1>
+  <nav class="tabs" role="tablist">
+    <button id="t-calc" role="tab" aria-selected="true">Calculator</button>
+    <button id="t-pts" role="tab" aria-selected="false">Today's patients <span id="pc"></span></button>
+  </nav>
+</header>
+<div id="calcView">
+  <div class="ctrl" id="calcHead">
+    <div class="row">
+      <label class="wt"><input id="w" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0" aria-label="Weight"></label>
+      <div class="seg" role="group" aria-label="Weight unit">
+        <button id="u-lb" aria-pressed="true">lbs</button>
+        <button id="u-kg" aria-pressed="false">kg</button>
+      </div>
+      <div class="seg" role="group" aria-label="Species">
+        <button id="cat" aria-pressed="false">Cat</button>
+        <button id="dog" aria-pressed="true">Dog</button>
+      </div>
+    </div>
+    <p class="kg" id="kg">Enter the weight in pounds</p>
+  </div>
+  <div class="side">
+    <form class="save" id="saveF">
+      <input id="pn" type="text" placeholder="Patient name" aria-label="Patient name" autocomplete="off">
+      <button type="submit" class="btn">Save patient</button>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+  <main id="list"></main>
+</div>
+</div>
+<div id="ptsView" hidden>
+<main>
+  <div id="plist"></div>
+  <p class="empty" id="pempty">No patients saved yet. Enter a weight and name on the Calculator tab, then tap Save patient.</p>
+  <button class="btn ghost" id="clr" hidden>Remove all patients</button>
+  <p class="note">Patients are saved in this browser on this device only. They stay until you remove them.</p>
+</main>
+</div>
+<script>
+{
+const W=document.getElementById('w'),L=document.getElementById('list'),K=document.getElementById('kg');
+let sp='dog',ken=40,un='lb';
+try{ken=+localStorage.getItem('ken')||40;un=localStorage.getItem('un')||'lb'}catch(e){}
+const drugs=[
+ {n:'Meloxicam injection',s:'cat',u:'A pain reliever and anti-inflammatory (an NSAID). Eases pain and swelling, often given once around surgery.',r:['SQ'],rn:'SQ only in cats',sub:'5 mg/mL',f:'lbs × 0.14 ÷ 5',ml:(lb)=>lb*0.14/5,mg:(lb)=>lb*0.14},
+ {n:'Meloxicam injection',s:'dog',u:'A pain reliever and anti-inflammatory (an NSAID). Eases pain and swelling after surgery or injury, or from arthritis.',r:['SQ','IV'],sub:'5 mg/mL',f:'lbs × 0.09 ÷ 5',ml:(lb)=>lb*0.09/5,mg:(lb)=>lb*0.09},
+ {n:'Meloxicam TGH',u:'The liquid, by-mouth version of meloxicam that the owner takes home (TGH = to go home) to keep the pain and swelling down.',s:'cat',r:['PO'],rn:'Oral, sent home',sub:'1.5 mg/mL',f:'kg × 0.05 ÷ 1.5',ml:(lb,kg)=>kg*0.05/1.5,mg:(lb,kg)=>kg*0.05},
+ {n:'Carprofen injection',u:'A pain reliever and anti-inflammatory (an NSAID) for dogs. Used for pain after surgery and for sore, arthritic joints.',r:['SQ'],rn:'SQ only',sub:'50 mg/mL',f:'lbs × 2 ÷ 50',ml:(lb)=>lb*2/50,mg:(lb)=>lb*2},
+ {n:'Lidocaine intra-abdominally',u:'A numbing medicine. Splashed inside the belly during surgery, like a spay, so the animal has less pain when it wakes up.',r:['IP'],rn:'Intraperitoneal splash',sub:'20 mg/mL',f:'kg × 2 ÷ 20',ml:(lb,kg)=>kg*2/20,mg:(lb,kg)=>kg*2},
+ {n:'Convenia',u:'A long-acting antibiotic. One shot keeps fighting infection for about two weeks, handy for skin infections and abscesses when pills are hard to give.',r:['SQ'],rn:'SQ only',sub:'Antibiotic',f:'lbs × 0.045',ml:(lb)=>lb*0.045},
+ {n:'Cefazolin injection',u:'An antibiotic, usually given right before or during surgery to help prevent the incision from getting infected.',r:['IV','IM'],rn:'IV slowly',sub:'Mix with 2.5 cc sterile water → 330 mg/mL',f:'kg × 22 ÷ 330',ml:(lb,kg)=>kg*22/330,mg:(lb,kg)=>kg*22},
+ {n:'Bravecto injection',u:'Flea and tick protection given as a shot. One injection protects a dog for up to a year.',r:['SQ'],rn:'SQ only, never IV',sub:'',f:'lbs × 0.045',ml:(lb)=>lb*0.045},
+ {n:'Pyrantel pamoate',u:'A dewormer given by mouth. Kills common intestinal worms like roundworms and hookworms.',r:['PO'],rn:'Oral',sub:'Dewormer · 50 mg/mL',f:'kg × 10 ÷ 50',ml:(lb,kg)=>kg*10/50,mg:(lb,kg)=>kg*10},
+ {n:'Proheart injection',u:'Heartworm prevention given as a shot instead of monthly pills. Protects a dog for 6 or 12 months, depending on the product.',r:['SQ'],rn:'SQ only',sub:'',f:'lbs × 0.023',ml:(lb)=>lb*0.023},
+ {n:'Cerenia injection',u:'An anti-nausea medicine. Stops vomiting and settles the stomach.',r:['SQ','IV'],rn:'If IV, give over 1–2 min',sub:'Anti-vomiting · 10 mg/mL',f:'kg × 1 ÷ 10',ml:(lb,kg)=>kg/10,mg:(lb,kg)=>kg},
+ {n:'Penicillin injection',u:'A classic antibiotic that kills bacteria to treat infections.',r:['IM'],rn:'Procaine pen G: deep IM, never IV',sub:'',f:'1 mL per 20 lbs',ml:(lb)=>lb/20},
+ {n:'Kenalog injection',u:'A steroid that calms inflammation. Often used to relieve itching from allergies or skin flare-ups.',r:['IM','SQ'],rn:'Never IV',sub:'',f:'kg × 0.22 ÷ bottle mg/mL',ml:(lb,kg)=>kg*0.22/ken,mg:(lb,kg)=>kg*0.22,ken:1}
+];
+const fx=(v,d)=>(Math.round(v*10**d)/10**d).toFixed(d);
+function draw(){
+  const v=parseFloat(W.value),ok=v>0,lb=ok?(un==='kg'?v*2.2046:v):0,kg=ok?(un==='kg'?v:v/2.2046):0;
+  K.textContent=ok?(un==='kg'?`${fx(kg,2)} kg = ${fx(lb,1)} lbs`:`${fx(lb,1)} lbs = ${fx(kg,2)} kg`):`Enter the weight in ${un==='kg'?'kilograms':'pounds'}`;
+  W.setAttribute('aria-label',`Weight in ${un==='kg'?'kilograms':'pounds'}`);
+  document.getElementById('u-lb').setAttribute('aria-pressed',un==='lb');
+  document.getElementById('u-kg').setAttribute('aria-pressed',un==='kg');
+  document.getElementById('cat').setAttribute('aria-pressed',sp==='cat');
+  document.getElementById('dog').setAttribute('aria-pressed',sp==='dog');
+  L.innerHTML=drugs.filter(d=>!d.s||d.s===sp).map((d,i)=>{
+    const ml=ok?fx(d.ml(lb,kg),2):'—',mg=ok&&d.mg?`${fx(d.mg(lb,kg),2)} mg`:'';
+    return `<div class="c${ok?'':' off'}"><button class="q" type="button" aria-label="What is ${d.n} for?" aria-expanded="false" data-q>?</button><div class="tip" role="tooltip" hidden>${d.u}</div><h2>${d.n}${d.s?`<span class="tag">${d.s==='cat'?'Cats':'Dogs'}</span>`:''}</h2>
+    <div class="dose"><span><b>${ml}</b> mL</span>${mg?`<small>${mg}</small>`:''}</div>
+    <div class="rt">${d.r.map((r,j)=>`<span class="${j?'r2':'r1'}">${r}</span>`).join('')}${d.rn?`<em>${d.rn.replace(/,?\s*never IV/i,'').replace(/^never IV$/i,'')}</em>`:''}${/never IV/i.test(d.rn||'')?'<strong class="no">NEVER IV</strong>':''}</div>
+    <div class="f">${d.sub?d.sub+' · ':''}${d.f}</div>
+    ${d.ken?`<select id="ken" aria-label="Bottle concentration">${[2,6,10,40].map(c=>`<option value="${c}"${c===ken?' selected':''}>Bottle: ${c} mg/mL</option>`).join('')}</select>`:''}
+    </div>`}).join('');
+  const s=document.getElementById('ken');
+  if(s)s.onchange=()=>{ken=+s.value;try{localStorage.setItem('ken',ken)}catch(e){}draw()};
+}
+L.addEventListener('click',e=>{
+  const q=e.target.closest('[data-q]');if(!q)return;
+  const open=q.getAttribute('aria-expanded')==='true';closeTips();
+  if(!open){q.setAttribute('aria-expanded','true');q.nextElementSibling.hidden=false}
+});
+function closeTips(){for(const q of L.querySelectorAll('[data-q][aria-expanded=true]')){q.setAttribute('aria-expanded','false');q.nextElementSibling.hidden=true}}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-q],.tip'))closeTips()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTips()});
+W.addEventListener('input',draw);
+for(const u of['lb','kg'])document.getElementById('u-'+u).onclick=()=>{
+  if(u===un)return;
+  const v=parseFloat(W.value);
+  if(v>0)W.value=+(u==='kg'?v/2.2046:v*2.2046).toFixed(u==='kg'?2:1);
+  un=u;try{localStorage.setItem('un',un)}catch(e){}draw();
+};
+for(const id of['cat','dog'])document.getElementById(id).onclick=()=>{sp=id;draw()};
+
+/* ---- Today's patients ---- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pts=[];
+try{pts=JSON.parse(localStorage.getItem('pts')||'[]');if(!Array.isArray(pts))pts=[]}catch(e){pts=[]}
+const store=()=>{try{localStorage.setItem('pts',JSON.stringify(pts))}catch(e){$('msg').textContent='Could not save on this browser.'}};
+let msgT;
+const say=t=>{$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',4000)};
+
+$('saveF').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=parseFloat(W.value);
+  if(!(v>0)){say('Enter a weight first.');W.focus();return}
+  const lb=un==='kg'?v*2.2046:v,kg=un==='kg'?v:v/2.2046;
+  const name=$('pn').value.trim()||`Patient ${pts.length+1}`;
+  const doses=drugs.filter(d=>!d.s||d.s===sp).map(d=>({n:d.n+(d.ken?` (${ken} mg/mL)`:''),r:d.r,ml:fx(d.ml(lb,kg),2),mg:d.mg?fx(d.mg(lb,kg),2):''}));
+  pts.unshift({id:Date.now()+''+Math.random().toString(36).slice(2,6),name,sp,un,v,lb,kg,ken,t:Date.now(),doses});
+  store();$('pn').value='';say(`Saved ${name} to Today's patients.`);drawPts();
+});
+
+function drawPts(){
+  $('pc').textContent=pts.length||'';
+  $('pempty').hidden=pts.length>0;$('clr').hidden=pts.length===0;
+  $('plist').innerHTML=pts.map(p=>{
+    const t=new Date(p.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    return `<details class="p"><summary><h2>${esc(p.name)}</h2>
+      <div class="wtb">${fx(+p.lb,1)} lbs<small>${fx(+p.kg,2)} kg</small></div>
+      <div class="sub">${p.sp==='cat'?'Cat':'Dog'} · saved ${esc(t)}</div></summary>
+      <table>${p.doses.map(d=>`<tr><td>${esc(d.n)}<div class="rt">${d.r.map((r,j)=>`<span class="${j?'r2':'r1'}">${esc(r)}</span>`).join('')}${/never IV/i.test((drugs.find(x=>String(d.n).startsWith(x.n))||{}).rn||'')?'<strong class="no">NEVER IV</strong>':''}</div></td>
+        <td class="v">${esc(d.ml)} mL${d.mg?`<small>${esc(d.mg)} mg</small>`:''}</td></tr>`).join('')}</table>
+      <div class="act"><button class="btn sm" data-open="${esc(p.id)}">Open in calculator</button>
+      <button class="btn sm ghost" style="width:auto;margin:0" data-rm="${esc(p.id)}">Remove</button></div></details>`}).join('');
+}
+const arm=(b,label,fn)=>{
+  if(b.dataset.armed){fn();return}
+  b.dataset.armed=1;const old=b.textContent;b.textContent=label;b.classList.add('warn');b.style.color='#fff';
+  setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=old;b.classList.remove('warn');b.style.color=''}},4000);
+};
+$('plist').addEventListener('click',e=>{
+  const rm=e.target.closest('[data-rm]'),op=e.target.closest('[data-open]');
+  if(rm)arm(rm,'Tap again to remove',()=>{pts=pts.filter(p=>p.id!==rm.dataset.rm);store();drawPts()});
+  if(op){const p=pts.find(x=>x.id===op.dataset.open);if(!p)return;
+    sp=p.sp;un=p.un;ken=p.ken||ken;W.value=p.v;$('pn').value='';tab('calc');draw();say(`Showing ${p.name}.`)}
+});
+$('clr').onclick=e=>arm(e.currentTarget,'Tap again to remove all',()=>{pts=[];store();drawPts()});
+
+function tab(t){
+  const c=t==='calc';
+  $('t-calc').setAttribute('aria-selected',c);$('t-pts').setAttribute('aria-selected',!c);
+  $('calcHead').hidden=!c;$('calcView').hidden=!c;$('ptsView').hidden=c;
+  scrollTo(0,0);
+}
+$('t-calc').onclick=()=>tab('calc');$('t-pts').onclick=()=>tab('pts');
+
+draw();drawPts();
+}
+</script>
+</body>
+</html>
