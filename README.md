@@ -7,10 +7,22 @@ A single-file, offline-capable drug dose calculator for Chester Vet Clinic, laid
 
 ## What it is
 
+Three tabs:
+
+**Calculator** — weight-based dose chart.
 - One big weight entry at the top, sticky while you scroll.
 - Drug cards with large mL readouts in two columns on a phone, a full grid on a laptop.
 - Light and dark theme that follows your system setting.
-- No build step, no dependencies, no backend — everything is in `index.html`.
+
+**Dispense** — medication amount calculator, for working out how much to send home.
+- Enter how much goes in one dose (tablets or mL).
+- Add one step for a single course, or several steps for a taper — for example BID for 3 days, SID for 4 days, then EOD for 8 days.
+- Shows total doses, the exact amount, and the amount rounded up to whole tablets (or 0.1 mL for liquids).
+- Optional pack size turns the total into "about N packs".
+
+**Patients** — saved weights and doses for the day, kept in this browser only.
+
+No build step, no dependencies, no backend — everything is in `index.html`.
 
 ## Running it
 
