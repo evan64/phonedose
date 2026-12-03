@@ -132,7 +132,10 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
 .dx:hover{border-color:#b42318;color:#b42318}
 .dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .dmeta{grid-column:2/-1;grid-row:3;font-size:13px;color:var(--mute);line-height:1.35}
-.dsteps .btn.ghost{margin-top:12px}
+.dact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.dact .btn{width:auto;margin:0}
+#addSeg{flex:1 1 auto}
+#dreset{flex:0 0 auto}
 .dres{border-color:var(--band)}
 .dh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .dbig{display:flex;align-items:baseline;gap:8px;margin:3px 0 2px}
@@ -260,7 +263,7 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
   <div class="dcard dsteps">
     <h2>Dosing steps</h2>
     <div id="segs"></div>
-    <button class="btn ghost" id="addSeg" type="button">+ Add another step (taper)</button>
+    <div class="dact"><button class="btn ghost" id="addSeg" type="button">+ Add another step (taper)</button><button class="btn ghost" id="dreset" type="button">Reset</button></div>
     <p class="note">One step is a single course. Add steps to taper &mdash; for example BID for 3 days, SID for 4 days, then EOD for 8 days.</p>
   </div>
   <div class="dcard dres" id="res" aria-live="polite"></div>
@@ -364,9 +367,14 @@ function drawPts(){
       <button class="btn sm ghost" style="width:auto;margin:0" data-rm="${esc(p.id)}">Remove</button></div></details>`}).join('');
 }
 const arm=(b,label,fn)=>{
-  if(b.dataset.armed){fn();return}
-  b.dataset.armed=1;const old=b.textContent;b.textContent=label;b.classList.add('warn');b.style.color='#fff';
-  setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=old;b.classList.remove('warn');b.style.color=''}},4000);
+  const disarm=()=>{
+    if(!b.dataset.armed)return;
+    delete b.dataset.armed;b.textContent=b.dataset.label;b.classList.remove('warn');b.style.color='';
+    clearTimeout(+b.dataset.timer);
+  };
+  if(b.dataset.armed){disarm();fn();return}
+  b.dataset.label=b.textContent;b.dataset.armed=1;b.textContent=label;b.classList.add('warn');b.style.color='#fff';
+  b.dataset.timer=setTimeout(()=>{if(b.isConnected)disarm()},4000);
 };
 $('plist').addEventListener('click',e=>{
   const rm=e.target.closest('[data-rm]'),op=e.target.closest('[data-open]');
@@ -479,16 +487,27 @@ $('addSeg').onclick=()=>{
   dsegs.push({f:nextF(last?last.f:'bid'),d:7});
   drawSegs();
 };
-for(const [id,f] of[['f-tab','tab'],['f-liq','liq']])$(id).onclick=()=>{
-  if(dfm===f)return;
+function setForm(f){
   dfm=f;
   $('f-tab').setAttribute('aria-pressed',f==='tab');$('f-liq').setAttribute('aria-pressed',f==='liq');
   $('amtLbl').textContent=f==='tab'?'Tablets per dose':'mL per dose';
   $('packLbl').innerHTML=f==='tab'?'Pack size <em>(optional)</em>':'Bottle size (mL) <em>(optional)</em>';
   $('damt').step=f==='tab'?'0.25':'0.1';
   $('dpack').placeholder=f==='tab'?'e.g. 30':'e.g. 10';
-  refresh();
+}
+for(const [id,f] of[['f-tab','tab'],['f-liq','liq']])$(id).onclick=()=>{
+  if(dfm===f)return;
+  setForm(f);refresh();
 };
+
+/* Back to a blank slate: one BID x 14 days step, tablets, no name or pack. */
+function resetDose(){
+  $('dname').value='';$('damt').value='1';$('dpack').value='';
+  if(dfm!=='tab')setForm('tab');
+  dsegs=[{f:'bid',d:14}];
+  drawSegs();
+}
+$('dreset').onclick=e=>arm(e.currentTarget,'Tap again to reset',resetDose);
 for(const id of['dname','damt','dpack'])$(id).addEventListener('input',refresh);
 
 draw();drawPts();drawSegs();

@@ -19,6 +19,7 @@ Three tabs:
 - Add one step for a single course, or several steps for a taper — for example BID for 3 days, SID for 4 days, then EOD for 8 days.
 - Shows total doses, the exact amount, and the amount rounded up to whole tablets (or 0.1 mL for liquids).
 - Optional pack size turns the total into "about N packs".
+- **Reset** clears the screen back to one BID × 14 days step (tap twice to confirm).
 
 **Patients** — saved weights and doses for the day, kept in this browser only.
 
