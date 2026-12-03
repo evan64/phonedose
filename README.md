@@ -11,7 +11,7 @@ Three tabs:
 
 **Calculator** — weight-based dose chart.
 - One big weight entry at the top, sticky while you scroll.
-- Drug cards with large mL readouts in two columns on a phone, a full grid on a laptop.
+- Drug cards with large mL readouts: two columns on the phone page, a full grid on the laptop page.
 - Light and dark theme that follows your system setting.
 
 **Dispense** — medication amount calculator, for working out how much to send home.
@@ -22,7 +22,7 @@ Three tabs:
 
 **Patients** — saved weights and doses for the day, kept in this browser only.
 
-No build step, no dependencies, no backend — everything is in `index.html`.
+No build step, no dependencies, no backend — everything is in the two HTML files, which share the same tabs and differ only in layout.
 
 ## Running it
 

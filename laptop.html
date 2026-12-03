@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b4f6c">
-<title>Chester Vet Clinic</title>
+<title>Chester Vet Clinic (phone)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +103,49 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
 .p .act{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
 .empty{color:var(--mute);text-align:center;padding:30px 10px}
 
+/* ---------- dispense ---------- */
+#doseView{display:grid;gap:12px;padding:16px max(5vw,16px) 40px;max-width:calc(760px + 10vw);margin-inline:auto;align-content:start}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.dcard h2{font:700 16px/1.2 "Red Hat Display",system-ui,sans-serif;margin:0 0 10px}
+.drow{display:grid;gap:10px;margin-top:10px}
+.drow:first-of-type{margin-top:0}
+.drow.two{grid-template-columns:1fr 1fr}
+.dfl{display:flex;flex-direction:column;gap:5px;min-width:0}
+.dfl>span{font-size:13px;font-weight:600;color:var(--mute)}
+.dfl>span em{font-style:normal;font-weight:400}
+.dfl input{font:600 17px "Red Hat Text",system-ui,sans-serif;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;width:100%}
+.dfl input:focus{outline:3px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.dtog{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.dtog button{flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--mute);font:600 15px "Red Hat Text",system-ui,sans-serif;cursor:pointer}
+.dtog button[aria-pressed=true]{background:var(--band);color:#fff}
+.dtog button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.dseg{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;grid-template-rows:auto auto auto;gap:6px 8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.dseg:first-child{padding-top:0}
+.dseg:last-child{border-bottom:0}
+.dn{grid-column:1;grid-row:1/span 2;align-self:start;padding-top:13px;font:700 15px/1 "Red Hat Display",system-ui,sans-serif;color:var(--mute)}
+.dfreq{grid-column:2;grid-row:1;width:100%;font:600 15px "Red Hat Text",system-ui,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 6px}
+.ddays{grid-column:2;grid-row:2;display:flex;align-items:center;gap:5px}
+.ddays input{font:600 15px "Red Hat Text",system-ui,sans-serif;min-height:44px;width:62px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 4px}
+.ddays span{font-size:13px;color:var(--mute)}
+.dfreq:focus,.ddays input:focus{outline:3px solid var(--acc);outline-offset:-1px;border-color:transparent}
+.dx{grid-column:3;grid-row:1;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);font:700 15px/1 system-ui,sans-serif;cursor:pointer;padding:0;display:grid;place-items:center}
+.dx:hover{border-color:#b42318;color:#b42318}
+.dx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.dmeta{grid-column:2/-1;grid-row:3;font-size:13px;color:var(--mute);line-height:1.35}
+.dsteps .btn.ghost{margin-top:12px}
+.dres{border-color:var(--band)}
+.dh{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.dbig{display:flex;align-items:baseline;gap:8px;margin:3px 0 2px}
+.dbig b{font:700 38px/1 "Red Hat Display",system-ui,sans-serif;color:var(--acc)}
+.dbig span{font-size:16px;font-weight:600;color:var(--ink)}
+.dsub{font-size:14px;color:var(--mute);margin:0;line-height:1.4}
+.dtab{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.dtab th{text-align:left;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;padding:6px 8px 6px 0;border-bottom:1px solid var(--line)}
+.dtab td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.dtab td.n,.dtab th.n{text-align:right;padding-right:0;white-space:nowrap}
+.dtab tfoot td{font-weight:700;border-bottom:0;padding-top:10px}
+.dnote{font-size:13px;color:var(--mute);margin:10px 0 0;line-height:1.45}
+
 /* ---------- phone ---------- */
 @media not all{
   .c{padding:11px 12px}
@@ -110,6 +153,11 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
   .c .tag{display:block;width:max-content;margin:3px 0 0}
   .dose b{font-size:26px}
   .rt em{flex-basis:100%}
+  .tabs button{font-size:15px;padding:0 2px}
+}
+@media (max-width:420px){
+  .tabs button{font-size:13.5px}
+  .drow.two{grid-template-columns:1fr}
 }
 
 /* ---------- laptop ---------- */
@@ -133,6 +181,16 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
   #plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px;align-items:start}
   #plist .p{margin:0}
   #clr{max-width:360px}
+  #doseView{grid-template-columns:minmax(0,1fr) minmax(330px,430px);grid-template-areas:"form res" "steps res";gap:14px 20px;align-items:start;padding:18px 32px 24px;max-width:1700px}
+  .dform{grid-area:form}
+  .dsteps{grid-area:steps}
+  .dres{grid-area:res;position:sticky;top:16px}
+  .dbig b{font-size:46px}
+  .dseg{grid-template-columns:24px minmax(0,1fr) auto 30px;grid-template-rows:auto auto;gap:4px 8px}
+  .dn{grid-row:1;align-self:center;padding-top:0}
+  .ddays{grid-column:3;grid-row:1}
+  .dx{grid-column:4;grid-row:1}
+  .dmeta{grid-row:2}
 }
 @media(prefers-reduced-motion:no-preference){.dose b{transition:color .2s}}
 </style>
@@ -142,7 +200,8 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
   <h1>Chester Vet Clinic</h1>
   <nav class="tabs" role="tablist">
     <button id="t-calc" role="tab" aria-selected="true">Calculator</button>
-    <button id="t-pts" role="tab" aria-selected="false">Today's patients <span id="pc"></span></button>
+    <button id="t-dose" role="tab" aria-selected="false">Dispense</button>
+    <button id="t-pts" role="tab" aria-selected="false">Patients <span id="pc"></span></button>
   </nav>
 </header>
 <div id="calcView">
@@ -169,6 +228,42 @@ h1{font:700 22px/1.1 "Red Hat Display",system-ui,sans-serif;margin:0 auto 8px;te
   </div>
   <main id="list"></main>
 </div>
+<div id="doseView" hidden>
+  <div class="dcard dform">
+    <h2>Medication amount calculator</h2>
+    <div class="drow">
+      <label class="dfl">
+        <span>Medication <em>(optional)</em></span>
+        <input id="dname" type="text" placeholder="e.g. Meloxicam TGH" autocomplete="off">
+      </label>
+    </div>
+    <div class="drow two">
+      <div class="dfl">
+        <span>Form</span>
+        <div class="dtog" role="group" aria-label="Medication form">
+          <button id="f-tab" type="button" aria-pressed="true">Tablets</button>
+          <button id="f-liq" type="button" aria-pressed="false">Liquid</button>
+        </div>
+      </div>
+      <label class="dfl">
+        <span id="amtLbl">Tablets per dose</span>
+        <input id="damt" type="number" inputmode="decimal" min="0" step="0.25" value="1">
+      </label>
+    </div>
+    <div class="drow">
+      <label class="dfl">
+        <span id="packLbl">Pack size <em>(optional)</em></span>
+        <input id="dpack" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 30">
+      </label>
+    </div>
+  </div>
+  <div class="dcard dsteps">
+    <h2>Dosing steps</h2>
+    <div id="segs"></div>
+    <button class="btn ghost" id="addSeg" type="button">+ Add another step (taper)</button>
+    <p class="note">One step is a single course. Add steps to taper &mdash; for example BID for 3 days, SID for 4 days, then EOD for 8 days.</p>
+  </div>
+  <div class="dcard dres" id="res" aria-live="polite"></div>
 </div>
 <div id="ptsView" hidden>
 <main>
@@ -282,14 +377,121 @@ $('plist').addEventListener('click',e=>{
 $('clr').onclick=e=>arm(e.currentTarget,'Tap again to remove all',()=>{pts=[];store();drawPts()});
 
 function tab(t){
-  const c=t==='calc';
-  $('t-calc').setAttribute('aria-selected',c);$('t-pts').setAttribute('aria-selected',!c);
-  $('calcHead').hidden=!c;$('calcView').hidden=!c;$('ptsView').hidden=c;
+  for(const k of['calc','dose','pts'])$('t-'+k).setAttribute('aria-selected',k===t);
+  $('calcView').hidden=t!=='calc';$('doseView').hidden=t!=='dose';$('ptsView').hidden=t!=='pts';
   scrollTo(0,0);
 }
-$('t-calc').onclick=()=>tab('calc');$('t-pts').onclick=()=>tab('pts');
+$('t-calc').onclick=()=>tab('calc');$('t-dose').onclick=()=>tab('dose');$('t-pts').onclick=()=>tab('pts');
 
-draw();drawPts();
+/* ---- Medication amount calculator ---- */
+const FREQS=[
+  {id:'sid',l:'SID',s:'once daily',n:1,d:1},
+  {id:'bid',l:'BID',s:'twice daily',n:2,d:1},
+  {id:'tid',l:'TID',s:'three times daily',n:3,d:1},
+  {id:'qid',l:'QID',s:'four times daily',n:4,d:1},
+  {id:'eod',l:'EOD',s:'every other day',n:1,d:2},
+  {id:'q72',l:'q72h',s:'every 3 days',n:1,d:3},
+  {id:'wk',l:'Weekly',s:'once weekly',n:1,d:7}
+];
+const FQ=id=>FREQS.find(x=>x.id===id)||FREQS[0];
+const num=v=>{const s=fx(v,2);return s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s};
+// Doses in a step: ceil(days x doses-per-day), with a tolerance so exact
+// multiples (e.g. TID x 3 days = 9) are not pushed up to the next whole dose.
+const segDoses=(f,days)=>Math.max(0,Math.ceil(days*f.n/f.d-1e-9));
+const nextF=f=>f==='bid'?'sid':f==='sid'?'eod':'sid';
+
+let dfm='tab';
+let dsegs=[{f:'bid',d:14}];
+
+function drawSegs(){
+  $('segs').innerHTML=dsegs.map((s,i)=>`<div class="dseg" data-i="${i}">
+    <div class="dn">${i+1}</div>
+    <select class="dfreq" aria-label="Step ${i+1} frequency">${FREQS.map(x=>`<option value="${x.id}"${x.id===s.f?' selected':''}>${x.l} — ${x.s}</option>`).join('')}</select>
+    <div class="ddays"><input class="dd" type="number" inputmode="numeric" min="1" step="1" value="${esc(s.d)}" aria-label="Step ${i+1} number of days"><span>days</span></div>
+    ${dsegs.length>1?`<button class="dx" type="button" data-rm="${i}" aria-label="Remove step ${i+1}">&#10005;</button>`:'<span></span>'}
+    <div class="dmeta"></div>
+  </div>`).join('');
+  refresh();
+}
+
+function refresh(){
+  const amt=parseFloat($('damt').value)||0;
+  const pack=parseFloat($('dpack').value)||0;
+  const rows=[];let day=1,totalDoses=0;
+  dsegs.forEach(s=>{
+    const f=FQ(s.f),days=Math.max(0,parseFloat(s.d)||0),doses=segDoses(f,days);
+    rows.push({f,days,doses,start:day,end:day+Math.max(days,1)-1});
+    totalDoses+=doses;day+=days;
+  });
+  $('segs').querySelectorAll('.dseg').forEach((el,i)=>{
+    const r=rows[i],m=el.querySelector('.dmeta');if(!m||!r)return;
+    m.textContent=r.days<=0?'Enter the number of days'
+      :`${r.doses} dose${r.doses===1?'':'s'} · ${r.days<=1?`day ${r.start}`:`days ${r.start}–${r.end}`}`;
+  });
+  drawRes(rows,totalDoses,amt,pack);
+}
+
+function drawRes(rows,totalDoses,amt,pack){
+  const isTab=dfm==='tab',units=isTab?'tablets':'mL';
+  const courseDays=rows.reduce((a,r)=>a+r.days,0);
+  const name=$('dname').value.trim();
+  const R=$('res');
+  if(!(amt>0)||totalDoses<=0){
+    R.innerHTML=`<div class="dh">Dispense</div><p class="dsub" style="margin-top:6px">${!(amt>0)?`Enter how much to give per dose (${isTab?'tablets':'mL'}).`:'Enter how many days each step runs.'}</p>`;
+    return;
+  }
+  const totalAmt=totalDoses*amt;
+  const dispense=isTab?Math.ceil(totalAmt-1e-9):Math.ceil(totalAmt*10-1e-9)/10;
+  const body=rows.filter(r=>r.doses>0).map(r=>{
+    const range=r.days<=1?`day ${r.start}`:`days ${r.start}–${r.end}`;
+    return `<tr><td>${r.f.l} · ${range}</td><td class="n">${r.doses}</td><td class="n">${num(r.doses*amt)} ${units}</td></tr>`;
+  }).join('');
+  const rounded=dispense>totalAmt+1e-9;
+  const packLine=pack>0?`<p class="dnote">That is about ${Math.ceil(dispense/pack)} × ${num(pack)} ${units} pack${Math.ceil(dispense/pack)===1?'':'s'}.</p>`:'';
+  R.innerHTML=`<div class="dh">Dispense${name?' · '+esc(name):''}</div>
+    <div class="dbig"><b>${num(dispense)}</b><span>${units}</span></div>
+    <p class="dsub">${totalDoses} dose${totalDoses===1?'':'s'} over ${num(courseDays)} day${courseDays===1?'':'s'}${isTab?'':' · round up to 0.1 mL'}</p>
+    <table class="dtab">
+      <thead><tr><th>Schedule</th><th class="n">Doses</th><th class="n">Amount</th></tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td>Total</td><td class="n">${totalDoses}</td><td class="n">${num(totalAmt)} ${units}</td></tr></tfoot>
+    </table>
+    ${rounded?`<p class="dnote">Rounded up from ${num(totalAmt)} to ${num(dispense)} ${units}.</p>`:`<p class="dnote">Exactly ${num(totalAmt)} ${units} — no rounding needed.</p>`}
+    ${packLine}`;
+}
+
+$('segs').addEventListener('input',e=>{
+  const el=e.target.closest('.dseg');if(!el)return;
+  if(e.target.classList.contains('dd'))dsegs[+el.dataset.i].d=e.target.value;
+  refresh();
+});
+$('segs').addEventListener('change',e=>{
+  const el=e.target.closest('.dseg');if(!el)return;
+  if(e.target.classList.contains('dfreq'))dsegs[+el.dataset.i].f=e.target.value;
+  refresh();
+});
+$('segs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  dsegs.splice(+b.dataset.rm,1);drawSegs();
+});
+$('addSeg').onclick=()=>{
+  const last=dsegs[dsegs.length-1];
+  dsegs.push({f:nextF(last?last.f:'bid'),d:7});
+  drawSegs();
+};
+for(const [id,f] of[['f-tab','tab'],['f-liq','liq']])$(id).onclick=()=>{
+  if(dfm===f)return;
+  dfm=f;
+  $('f-tab').setAttribute('aria-pressed',f==='tab');$('f-liq').setAttribute('aria-pressed',f==='liq');
+  $('amtLbl').textContent=f==='tab'?'Tablets per dose':'mL per dose';
+  $('packLbl').innerHTML=f==='tab'?'Pack size <em>(optional)</em>':'Bottle size (mL) <em>(optional)</em>';
+  $('damt').step=f==='tab'?'0.25':'0.1';
+  $('dpack').placeholder=f==='tab'?'e.g. 30':'e.g. 10';
+  refresh();
+};
+for(const id of['dname','damt','dpack'])$(id).addEventListener('input',refresh);
+
+draw();drawPts();drawSegs();
 }
 </script>
 </body>
